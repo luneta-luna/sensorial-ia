@@ -1,10 +1,11 @@
-#!/usr/bin/env python3
-# kassandra_tabs.py - VERSÃO COM PROBLEMA DA CÂMERA CORRIGIDO
+﻿#!/usr/bin/env python3
+# kassandra_tabs.py - VERSÃƒO COM PROBLEMA DA CÃ‚MERA CORRIGIDO
 
 import os, sys, time, math, queue, json, threading, traceback
 import subprocess
 import shutil
 import pickle
+import webbrowser
 import numpy as np
 import requests
 import re
@@ -22,13 +23,13 @@ from datetime import datetime
 import hashlib
 import sqlite3
 
-# Função para conectar ao banco de dados SQLite
+# FunÃ§Ã£o para conectar ao banco de dados SQLite
 def connect_db():
     db_path = os.path.join(SCRIPT_DIR, "kassandra.db")
     conn = sqlite3.connect(db_path)
     return conn
 
-# Função para criar tabela de usuários se não existir
+# FunÃ§Ã£o para criar tabela de usuÃ¡rios se nÃ£o existir
 def create_users_table():
     conn = connect_db()
     cursor = conn.cursor()
@@ -43,7 +44,7 @@ def create_users_table():
     conn.commit()
     conn.close()
 
-# Função para registrar usuário
+# FunÃ§Ã£o para registrar usuÃ¡rio
 def register_user(name, email, password):
     password_hash = hashlib.sha256(password.encode()).hexdigest()
     conn = connect_db()
@@ -53,11 +54,11 @@ def register_user(name, email, password):
         conn.commit()
         return True
     except sqlite3.IntegrityError:
-        return False  # Email já existe
+        return False  # Email jÃ¡ existe
     finally:
         conn.close()
 
-# Função para login
+# FunÃ§Ã£o para login
 def login_user(email, password):
     password_hash = hashlib.sha256(password.encode()).hexdigest()
     conn = connect_db()
@@ -67,7 +68,7 @@ def login_user(email, password):
     conn.close()
     return user[0] if user else None
 
-# Importações opcionais com tratamento melhorado de erros
+# ImportaÃ§Ãµes opcionais com tratamento melhorado de erros
 
 
 def ensure_face_column():
@@ -227,52 +228,52 @@ try:
     from PIL import Image, ImageTk
     dependencies['opencv'] = True
     dependencies['PIL'] = True
-    print("✓ OpenCV e PIL carregados")
+    print("âœ“ OpenCV e PIL carregados")
 except Exception as e:
-    print(f"✗ OpenCV/PIL não disponíveis: {e}")
+    print(f"âœ— OpenCV/PIL nÃ£o disponÃ­veis: {e}")
 
 try:
     import mediapipe as mp
     dependencies['mediapipe'] = True
-    print("✓ MediaPipe carregado")
+    print("âœ“ MediaPipe carregado")
 except Exception as e:
-    print(f"✗ MediaPipe não disponível: {e}")
+    print(f"âœ— MediaPipe nÃ£o disponÃ­vel: {e}")
 
 try:
     import vosk
     from vosk import Model, KaldiRecognizer
     dependencies['vosk'] = True
-    print("✓ VOSK carregado")
+    print("âœ“ VOSK carregado")
 except Exception as e:
-    print(f"✗ VOSK não disponível: {e}")
+    print(f"âœ— VOSK nÃ£o disponÃ­vel: {e}")
 
 try:
     import sounddevice as sd
     dependencies['sounddevice'] = True
-    print("✓ SoundDevice carregado")
+    print("âœ“ SoundDevice carregado")
 except Exception as e:
-    print(f"✗ SoundDevice não disponível: {e}")
+    print(f"âœ— SoundDevice nÃ£o disponÃ­vel: {e}")
 
 try:
     import pyttsx3
     dependencies['pyttsx3'] = True
-    print("✓ pyttsx3 carregado")
+    print("âœ“ pyttsx3 carregado")
 except Exception as e:
-    print(f"✗ pyttsx3 não disponível: {e}")
+    print(f"âœ— pyttsx3 nÃ£o disponÃ­vel: {e}")
 
 try:
     import pyautogui
     dependencies['pyautogui'] = True
-    print("✓ PyAutoGUI carregado")
+    print("âœ“ PyAutoGUI carregado")
 except Exception as e:
-    print(f"✗ PyAutoGUI não disponível: {e}")
+    print(f"âœ— PyAutoGUI nÃ£o disponÃ­vel: {e}")
 
 try:
     import win32com.client
     dependencies['win32com'] = True
-    print("✓ win32com carregado")
+    print("âœ“ win32com carregado")
 except Exception as e:
-    print(f"✗ win32com não disponível: {e}")
+    print(f"âœ— win32com nÃ£o disponÃ­vel: {e}")
 
 try:
     import face_recognition
@@ -320,7 +321,7 @@ class AppState:
 state = AppState()
 
 def mark_voice_speaking(is_start: bool):
-    """Marca estado global de fala para animações da UI."""
+    """Marca estado global de fala para animaÃ§Ãµes da UI."""
     with state.voice_speaking_lock:
         if is_start:
             state.voice_speaking_count += 1
@@ -331,30 +332,30 @@ def is_voice_speaking() -> bool:
     with state.voice_speaking_lock:
         return state.voice_speaking_count > 0
 
-# ---------------- FUNÇÕES DE FALA (do kfala.py) ----------------
+# ---------------- FUNÃ‡Ã•ES DE FALA (do kfala.py) ----------------
 def generate_local_response(text: str) -> str:
     """Gera uma resposta simples/local (rule-based) a partir do texto reconhecido."""
     t = (text or "").strip()
     if not t:
-        return "Não entendi, pode repetir por favor?"
+        return "NÃ£o entendi, pode repetir por favor?"
     lower = t.lower()
     
-    if any(g in lower for g in ("oi", "olá", "ola", "bom dia", "boa tarde", "boa noite")):
-        return "Olá! Estou aqui. Como posso ajudar?"
-    if "seu nome" in lower or "como você se chama" in lower:
-        return "Ainda não tenho um nome sofisticado, mas posso ajudar no que precisar."
-    if "como você" in lower or "tudo bem" in lower:
+    if any(g in lower for g in ("oi", "olÃ¡", "ola", "bom dia", "boa tarde", "boa noite")):
+        return "OlÃ¡! Estou aqui. Como posso ajudar?"
+    if "seu nome" in lower or "como vocÃª se chama" in lower:
+        return "Ainda nÃ£o tenho um nome sofisticado, mas posso ajudar no que precisar."
+    if "como vocÃª" in lower or "tudo bem" in lower:
         return "Estou bem, obrigado por perguntar!"
     if "horas" in lower or "que horas" in lower:
-        return "Agora são " + datetime.now().strftime("%H:%M")
+        return "Agora sÃ£o " + datetime.now().strftime("%H:%M")
     # eco curto
     if len(t.split()) <= 5:
-        return f"Você disse: {t}. Quer que eu faça algo com isso?"
-    # resposta genérica
+        return f"VocÃª disse: {t}. Quer que eu faÃ§a algo com isso?"
+    # resposta genÃ©rica
     return f"Entendi: {t}. Posso ajudar em mais alguma coisa?"
 
-def open_google_chrome() -> bool:
-    """Tenta abrir o Google Chrome localmente."""
+def open_google_chrome(url: str | None = None) -> bool:
+    """Tenta abrir o Google Chrome localmente, opcionalmente com URL."""
     # Cache para abrir com menor latencia apos a primeira deteccao.
     if not hasattr(open_google_chrome, "_cached_exe"):
         open_google_chrome._cached_exe = None  # type: ignore[attr-defined]
@@ -362,7 +363,10 @@ def open_google_chrome() -> bool:
     cached = open_google_chrome._cached_exe  # type: ignore[attr-defined]
     if cached and os.path.exists(cached):
         try:
-            subprocess.Popen([cached], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            cmd = [cached]
+            if url:
+                cmd.append(url)
+            subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             return True
         except Exception:
             open_google_chrome._cached_exe = None  # type: ignore[attr-defined]
@@ -378,7 +382,10 @@ def open_google_chrome() -> bool:
     for exe in candidates:
         if exe and os.path.exists(exe):
             try:
-                subprocess.Popen([exe], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                cmd = [exe]
+                if url:
+                    cmd.append(url)
+                subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 open_google_chrome._cached_exe = exe  # type: ignore[attr-defined]
                 return True
             except Exception:
@@ -386,8 +393,17 @@ def open_google_chrome() -> bool:
 
     if os.name == "nt":
         try:
-            subprocess.Popen("start chrome", shell=True)
+            if url:
+                subprocess.Popen(f'start chrome "{url}"', shell=True)
+            else:
+                subprocess.Popen("start chrome", shell=True)
             return True
+        except Exception:
+            pass
+
+    if url:
+        try:
+            return bool(webbrowser.open(url))
         except Exception:
             return False
     return False
@@ -417,9 +433,26 @@ def handle_voice_action(text: str) -> str | None:
     )
 
     if google_cmd:
-        if open_google_chrome():
-            return "Abrindo o Google Chrome."
-        return "Nao consegui abrir o Google Chrome. Verifique se ele esta instalado."
+        if open_google_chrome("https://www.google.com"):
+            return "Abrindo o Google."
+        return "Nao consegui abrir o Google."
+
+    # Comando direto: "abra o youtube" / "abre youtube".
+    youtube_cmd = (
+        compact.startswith("abra youtube") or
+        compact.startswith("abre youtube") or
+        compact.startswith("abrir youtube") or
+        compact.startswith("abra o youtube") or
+        compact.startswith("abre o youtube") or
+        compact.startswith("abrir o youtube") or
+        compact.startswith("abra you tube") or
+        compact.startswith("abre you tube") or
+        compact.startswith("abrir you tube")
+    )
+    if youtube_cmd:
+        if open_google_chrome("https://www.youtube.com"):
+            return "Abrindo o YouTube."
+        return "Nao consegui abrir o YouTube."
 
     return None
 
@@ -449,7 +482,8 @@ def fetch_wiki_answer(question: str) -> str | None:
     q = (question or "").strip()
     if not q:
         return None
-    # Heuristica simples para remover prefixos comuns
+
+    # Heuristica simples para remover prefixos comuns.
     nq = normalize_text(q)
     for prefix in ("quem foi", "quem e", "o que e", "o que foi", "qual e", "qual foi"):
         if nq.startswith(prefix):
@@ -458,37 +492,74 @@ def fetch_wiki_answer(question: str) -> str | None:
 
     if not q:
         return None
-    # Remove pontuacao final
     q = re.sub(r"[\\?\\.!:,;]+$", "", q).strip()
+    if not q:
+        return None
 
-    try:
-        # 1) Buscar titulo mais provavel
-        search_url = "https://pt.wikipedia.org/w/api.php"
+    headers = {
+        "User-Agent": "KassandraQt/1.0 (Wikipedia helper; contact: local-app)"
+    }
+    api_url = "https://pt.wikipedia.org/w/api.php"
+
+    def _get_title_from_search(query_text: str) -> str | None:
         params = {
-            "action": "opensearch",
-            "search": q,
-            "limit": 1,
-            "namespace": 0,
+            "action": "query",
+            "list": "search",
+            "srsearch": query_text,
+            "srlimit": 1,
+            "utf8": 1,
             "format": "json"
         }
-        s = requests.get(search_url, params=params, timeout=5)
-        if s.status_code != 200:
-            return None
-        data = s.json()
-        if not data or len(data) < 2 or not data[1]:
-            return None
-        title = data[1][0]
-
-        # 2) Resumo por titulo
-        url = f"https://pt.wikipedia.org/api/rest_v1/page/summary/{title.replace(' ', '%20')}"
-        r = requests.get(url, timeout=5)
+        r = requests.get(api_url, params=params, headers=headers, timeout=8)
         if r.status_code != 200:
             return None
-        page = r.json()
-        extract = (page.get("extract") or "").strip()
-        if not extract:
+        data = r.json()
+        items = ((data or {}).get("query") or {}).get("search") or []
+        if not items:
             return None
-        return extract[:350]
+        return (items[0].get("title") or "").strip() or None
+
+    def _get_extract_by_title(title: str) -> str | None:
+        params = {
+            "action": "query",
+            "prop": "extracts",
+            "titles": title,
+            "exintro": 1,
+            "explaintext": 1,
+            "redirects": 1,
+            "utf8": 1,
+            "format": "json"
+        }
+        r = requests.get(api_url, params=params, headers=headers, timeout=8)
+        if r.status_code != 200:
+            return None
+        data = r.json()
+        pages = ((data or {}).get("query") or {}).get("pages") or {}
+        for page in pages.values():
+            extract = (page.get("extract") or "").strip()
+            if extract:
+                return extract
+        return None
+
+    try:
+        title = _get_title_from_search(q)
+        if not title:
+            return None
+
+        extract = _get_extract_by_title(title)
+        if extract:
+            return extract[:480]
+
+        # Fallback extra: tenta resumo REST para casos sem extract no endpoint acima.
+        rest_url = f"https://pt.wikipedia.org/api/rest_v1/page/summary/{title.replace(' ', '%20')}"
+        rr = requests.get(rest_url, headers=headers, timeout=8)
+        if rr.status_code != 200:
+            return None
+        page = rr.json()
+        rest_extract = (page.get("extract") or "").strip()
+        if not rest_extract:
+            return None
+        return rest_extract[:480]
     except Exception:
         return None
 
@@ -546,7 +617,7 @@ def init_tts():
             pass
         return True
     except Exception as e:
-        print("⚠️ Falha ao inicializar pyttsx3:", e)
+        print("âš ï¸ Falha ao inicializar pyttsx3:", e)
         state._tts_engine = None
         return False
 
@@ -591,7 +662,7 @@ def speak_text(text: str) -> None:
 def load_vosk_model():
     """Carrega o modelo VOSK igual ao kfala.py"""
     if not dependencies['vosk']:
-        raise RuntimeError("VOSK não está instalado")
+        raise RuntimeError("VOSK nÃ£o estÃ¡ instalado")
         
     if state.vosk_model is not None:
         return True
@@ -604,13 +675,13 @@ def load_vosk_model():
         MODEL_PATH = base_model_dir
 
     if not os.path.exists(MODEL_PATH):
-        raise FileNotFoundError(f"Modelo VOSK não encontrado em: {MODEL_PATH}")
+        raise FileNotFoundError(f"Modelo VOSK nÃ£o encontrado em: {MODEL_PATH}")
 
-    print(f"🔍 Carregando modelo VOSK de: {os.path.abspath(MODEL_PATH)}")
+    print(f"ðŸ” Carregando modelo VOSK de: {os.path.abspath(MODEL_PATH)}")
     
     try:
         state.vosk_model = Model(MODEL_PATH)
-        print("✅ Modelo VOSK carregado com sucesso!")
+        print("âœ… Modelo VOSK carregado com sucesso!")
         return True
     except Exception as e:
         raise RuntimeError(f"Falha ao carregar modelo VOSK: {e}")
@@ -618,14 +689,14 @@ def load_vosk_model():
 def voice_thread_fn(ui_callback):
     """Thread para reconhecimento de voz - estilo kfala.py"""
     if not dependencies['sounddevice']:
-        ui_callback("log", "❌ sounddevice não instalado")
+        ui_callback("log", "âŒ sounddevice nÃ£o instalado")
         return
         
     try:
         load_vosk_model()
-        ui_callback("log", "✅ Modelo VOSK carregado - voz pronta!")
+        ui_callback("log", "âœ… Modelo VOSK carregado - voz pronta!")
     except Exception as e:
-        ui_callback("log", f"❌ Erro VOSK: {e}")
+        ui_callback("log", f"âŒ Erro VOSK: {e}")
         return
 
     # Inicializar TTS
@@ -638,7 +709,7 @@ def voice_thread_fn(ui_callback):
     def audio_callback(indata, frames, time_info, status):
         audio_queue.put(bytes(indata))
 
-    ui_callback("log", "🎤 Sistema de voz pronto - aguardando comando...")
+    ui_callback("log", "ðŸŽ¤ Sistema de voz pronto - aguardando comando...")
 
     try:
         with sd.RawInputStream(
@@ -652,7 +723,7 @@ def voice_thread_fn(ui_callback):
                 # Aguardar trigger manual ou de gestos
                 triggered = state.voice_request.wait(timeout=0.5)
                 
-                # Verificar se há trigger de gestos
+                # Verificar se hÃ¡ trigger de gestos
                 try:
                     gesture_trigger = state.gesture_to_voice.get_nowait()
                     if gesture_trigger:
@@ -666,11 +737,11 @@ def voice_thread_fn(ui_callback):
 
                 if triggered:
                     state.voice_request.clear()
-                ui_callback("log", "🎤 Gravando... Fale agora!")
+                ui_callback("log", "ðŸŽ¤ Gravando... Fale agora!")
                 
                 recognized_text = ""
                 start_time = time.time()
-                listen_seconds = 5  # tempo máximo de escuta
+                listen_seconds = 5  # tempo mÃ¡ximo de escuta
                 
                 while (time.time() - start_time < listen_seconds and 
                        not state.voice_stop.is_set()):
@@ -691,7 +762,7 @@ def voice_thread_fn(ui_callback):
                     recognized_text = final_result.get("text", "").strip()
 
                 if recognized_text:
-                    ui_callback("log", f"✅ Reconhecido: {recognized_text}")
+                    ui_callback("log", f"âœ… Reconhecido: {recognized_text}")
                     ui_callback("recognized", recognized_text)
                     action_response = handle_voice_action(recognized_text)
                     if action_response:
@@ -702,20 +773,20 @@ def voice_thread_fn(ui_callback):
                     else:
                         response = generate_local_response(recognized_text)
                     ui_callback("response", response)
-                    ui_callback("log", f"🤖 Resposta: {response}")
+                    ui_callback("log", f"ðŸ¤– Resposta: {response}")
                     threading.Thread(target=speak_text, args=(response,), daemon=True).start()
                 else:
-                    # Evita spam de TTS quando escuta contínua está ativa
+                    # Evita spam de TTS quando escuta contÃ­nua estÃ¡ ativa
                     if state.voice_continuous:
-                        ui_callback("log", "… Sem fala detectada, continuando escuta contínua.")
+                        ui_callback("log", "â€¦ Sem fala detectada, continuando escuta contÃ­nua.")
                     else:
-                        ui_callback("log", "❌ Nada reconhecido")
-                        threading.Thread(target=speak_text, args=("Não ouvi nada, repita por favor.",), daemon=True).start()
+                        ui_callback("log", "âŒ Nada reconhecido")
+                        threading.Thread(target=speak_text, args=("NÃ£o ouvi nada, repita por favor.",), daemon=True).start()
                     
     except Exception as e:
-        ui_callback("log", f"❌ Erro captura áudio: {e}")
+        ui_callback("log", f"âŒ Erro captura Ã¡udio: {e}")
 
-# ---------------- FUNÇÕES DE GESTOS (do knavegator.py) ----------------
+# ---------------- FUNÃ‡Ã•ES DE GESTOS (do knavegator.py) ----------------
 class GestureController:
     def __init__(self):
         self.mp_hands = mp.solutions.hands
@@ -1204,10 +1275,10 @@ class KassandraTabsApp(AppBase):
                 self.gestos_status.configure(bg=self.colors["stop_bg"], fg=self.colors["text"], relief="flat")
 
     def _show_dependency_status(self):
-        """Mostrar status das dependências"""
-        status_lines = ["Status das Dependências:"]
+        """Mostrar status das dependÃªncias"""
+        status_lines = ["Status das DependÃªncias:"]
         for dep, available in dependencies.items():
-            status = "✅" if available else "❌"
+            status = "âœ…" if available else "âŒ"
             status_lines.append(f"  {status} {dep}")
         
         full_status = "\n".join(status_lines)
@@ -1630,9 +1701,9 @@ class KassandraTabsApp(AppBase):
             self._set_status_text(self.cadastro_status, "Preencha todos os campos.", "red")
             return
         if register_user(name, email, password):
-            self._set_status_text(self.cadastro_status, "Usuário cadastrado com sucesso!", "green")
+            self._set_status_text(self.cadastro_status, "UsuÃ¡rio cadastrado com sucesso!", "green")
         else:
-            self._set_status_text(self.cadastro_status, "Email já cadastrado.", "red")
+            self._set_status_text(self.cadastro_status, "Email jÃ¡ cadastrado.", "red")
 
     def _user_login(self):
         email = self.email_entry.get().strip()
@@ -1645,7 +1716,7 @@ class KassandraTabsApp(AppBase):
                 args=(f"Ol?, estou ao seu dispor {user_name}.",),
                 daemon=True
             ).start()
-            # Aqui você pode desbloquear outras abas ou funcionalidades
+            # Aqui vocÃª pode desbloquear outras abas ou funcionalidades
         else:
             self._set_status_text(self.cadastro_status, "Email ou senha incorretos.", "red")
     def _set_status_text_async(self, widget, text, color):
@@ -1747,7 +1818,7 @@ class KassandraTabsApp(AppBase):
             if best_dist < 0.5:
                 name = users[best_idx][0]
                 self._set_status_text_async(self.cadastro_status, f"Bem-vindo, {name}!", "green")
-                threading.Thread(target=speak_text, args=(f"Olá, estou ao seu dispor {name}.",), daemon=True).start()
+                threading.Thread(target=speak_text, args=(f"OlÃ¡, estou ao seu dispor {name}.",), daemon=True).start()
             else:
                 self._set_status_text_async(self.cadastro_status, "Rosto nao reconhecido.", "red")
 
@@ -1756,9 +1827,9 @@ class KassandraTabsApp(AppBase):
 
 
     def _list_users(self):
-        # Verificação extra de segurança (embora o botão esteja desabilitado)
+        # VerificaÃ§Ã£o extra de seguranÃ§a (embora o botÃ£o esteja desabilitado)
         if self.btn_ver_usuarios.cget("state") == tk.DISABLED:
-            messagebox.showerror("Acesso Negado", "Você precisa fazer login como administrador primeiro.")
+            messagebox.showerror("Acesso Negado", "VocÃª precisa fazer login como administrador primeiro.")
             return
             
         conn = connect_db()
@@ -1768,17 +1839,17 @@ class KassandraTabsApp(AppBase):
         conn.close()
         
         if not users:
-            messagebox.showinfo("Usuários", "Nenhum usuário cadastrado.")
+            messagebox.showinfo("UsuÃ¡rios", "Nenhum usuÃ¡rio cadastrado.")
             return
         
-        # Criar uma janela popup para mostrar os usuários
+        # Criar uma janela popup para mostrar os usuÃ¡rios
         users_window = tk.Toplevel(self)
-        users_window.title("Usuários Cadastrados - Admin")
+        users_window.title("UsuÃ¡rios Cadastrados - Admin")
         users_window.geometry("500x400")
         
-        tk.Label(users_window, text="👑 Usuários Cadastrados (Acesso Admin):", font=("Segoe UI", 12, "bold")).pack(pady=10)
+        tk.Label(users_window, text="ðŸ‘‘ UsuÃ¡rios Cadastrados (Acesso Admin):", font=("Segoe UI", 12, "bold")).pack(pady=10)
         
-        # Área de texto para listar usuários
+        # Ãrea de texto para listar usuÃ¡rios
         text_area = scrolledtext.ScrolledText(users_window, wrap=tk.WORD, height=15)
         text_area.pack(fill=tk.BOTH, expand=True, padx=10, pady=5)
         
@@ -1849,13 +1920,13 @@ class KassandraTabsApp(AppBase):
         user = self.admin_user_entry.get().strip()
         password = self.admin_pass_entry.get().strip()
         
-        # Credenciais padrão
+        # Credenciais padrÃ£o
         if user == "Glove" and password == "gabrieL123456789":
-            self._set_status_text(self.admin_status, "✅ Login administrativo realizado com sucesso!", "green")
+            self._set_status_text(self.admin_status, "âœ… Login administrativo realizado com sucesso!", "green")
             self.btn_ver_usuarios.configure(state=tk.NORMAL)
-            # Aqui você pode desbloquear outras funcionalidades admin
+            # Aqui vocÃª pode desbloquear outras funcionalidades admin
         else:
-            self._set_status_text(self.admin_status, "❌ Credenciais inválidas.", "red")
+            self._set_status_text(self.admin_status, "âŒ Credenciais invÃ¡lidas.", "red")
             self.btn_ver_usuarios.configure(state=tk.DISABLED)
             self.btn_delete_user.configure(state=tk.DISABLED)
             state.admin_logged_in = False
@@ -1883,21 +1954,21 @@ class KassandraTabsApp(AppBase):
     # ---------------- Controles da Aba Fala ----------------
     def _start_fala(self):
         if state.voice_running:
-            self._fala_log("Sistema de fala já está em execução.")
+            self._fala_log("Sistema de fala jÃ¡ estÃ¡ em execuÃ§Ã£o.")
             return
             
         if not dependencies['vosk']:
             messagebox.showerror(
-                "Erro de Dependência", 
-                "VOSK não está instalado!\n\n"
+                "Erro de DependÃªncia", 
+                "VOSK nÃ£o estÃ¡ instalado!\n\n"
                 "Instale com: pip install vosk"
             )
             return
             
         if not dependencies['sounddevice']:
             messagebox.showerror(
-                "Erro de Dependência",
-                "SoundDevice não está instalado!\n\n"
+                "Erro de DependÃªncia",
+                "SoundDevice nÃ£o estÃ¡ instalado!\n\n"
                 "Instale com: pip install sounddevice"
             )
             return
@@ -1906,7 +1977,7 @@ class KassandraTabsApp(AppBase):
             self._fala_log("Carregando modelo VOSK...")
             load_vosk_model()
         except Exception as e:
-            self._fala_log(f"❌ Erro ao carregar modelo: {e}")
+            self._fala_log(f"âŒ Erro ao carregar modelo: {e}")
             messagebox.showerror("Erro do Modelo", str(e))
             return
 
@@ -1919,27 +1990,27 @@ class KassandraTabsApp(AppBase):
             daemon=True
         )
         state.voice_thread.start()
-        self._fala_log("✅ Sistema de fala iniciado.")
+        self._fala_log("âœ… Sistema de fala iniciado.")
 
     def _stop_fala(self):
         if not state.voice_running:
-            self._fala_log("Sistema de fala não está rodando.")
+            self._fala_log("Sistema de fala nÃ£o estÃ¡ rodando.")
             return
             
         state.voice_stop.set()
         state.voice_running = False
         state.voice_continuous = False
         state.voice_request.clear()
-        self._fala_log("🛑 Parando sistema de fala...")
+        self._fala_log("ðŸ›‘ Parando sistema de fala...")
 
     def _listen_now(self):
         if not state.voice_running:
-            self._fala_log("⚠️ Sistema de fala não está rodando - clique 'Iniciar Fala' primeiro.")
+            self._fala_log("âš ï¸ Sistema de fala nÃ£o estÃ¡ rodando - clique 'Iniciar Fala' primeiro.")
             return
         
         state.voice_continuous = True
         state.voice_request.set()
-        self._fala_log("🎤 Escuta contínua ativada. Só para ao clicar em 'Parar Fala'.")
+        self._fala_log("ðŸŽ¤ Escuta contÃ­nua ativada. SÃ³ para ao clicar em 'Parar Fala'.")
 
     def _fala_log(self, txt):
         self.fala_log.config(state=tk.NORMAL)
@@ -1951,13 +2022,13 @@ class KassandraTabsApp(AppBase):
     # ---------------- Controles da Aba Gestos ----------------
     def _start_gestos(self):
         if state.gesture_running:
-            self._append_system_log("Sistema de gestos já está em execução")
+            self._append_system_log("Sistema de gestos jÃ¡ estÃ¡ em execuÃ§Ã£o")
             return
             
         if not dependencies['opencv'] or not dependencies['mediapipe']:
             messagebox.showerror(
-                "Erro de Dependência",
-                "OpenCV ou MediaPipe não instalados!\n\n"
+                "Erro de DependÃªncia",
+                "OpenCV ou MediaPipe nÃ£o instalados!\n\n"
                 "Instale com:\n"
                 "pip install opencv-python mediapipe"
             )
@@ -1972,24 +2043,24 @@ class KassandraTabsApp(AppBase):
         )
         state.gesture_thread.start()
         self._set_gestos_status("Executando", self.colors["ok_bg"])
-        self.gestos_video_label.config(text="Iniciando câmera...")
+        self.gestos_video_label.config(text="Iniciando cÃ¢mera...")
 
     def _stop_gestos(self):
         if not state.gesture_running:
-            self._append_system_log("Sistema de gestos não está rodando")
+            self._append_system_log("Sistema de gestos nÃ£o estÃ¡ rodando")
             return
             
         state.gesture_stop.set()
         state.gesture_running = False
         self._set_gestos_status("Parado", self.colors["stop_bg"])
-        self.gestos_video_label.config(text="Câmera não iniciada\nClique 'Iniciar Gestos'", image='')
+        self.gestos_video_label.config(text="CÃ¢mera nÃ£o iniciada\nClique 'Iniciar Gestos'", image='')
 
     def _gestos_trigger_voice(self):
         try:
             state.gesture_to_voice.put_nowait("manual")
-            self._append_system_log("✅ Trigger manual enviado para voz")
+            self._append_system_log("âœ… Trigger manual enviado para voz")
         except Exception as e:
-            self._append_system_log(f"❌ Erro no trigger: {e}")
+            self._append_system_log(f"âŒ Erro no trigger: {e}")
 
     # ---------------- Sistema de UI ----------------
     def _ui_callback(self, typ, data):
@@ -2004,9 +2075,9 @@ class KassandraTabsApp(AppBase):
                 elif typ == "video":
                     if data:
                         self.gestos_video_label.config(image=data, text="")
-                        self.gestos_video_label.image = data  # Manter referência
+                        self.gestos_video_label.image = data  # Manter referÃªncia
                     else:
-                        self.gestos_video_label.config(image='', text="Câmera não disponível")
+                        self.gestos_video_label.config(image='', text="CÃ¢mera nÃ£o disponÃ­vel")
                 elif typ == "recognized":
                     self.recognized_label.config(text=data)
                 elif typ == "response":
@@ -2043,3 +2114,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

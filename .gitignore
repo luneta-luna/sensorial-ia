@@ -2,3 +2,18 @@ __pycache__/
 .venv/
 venv/
 *.db
+
+# IDE and local tool caches
+.vscode/
+.ultralytics/
+
+# Python caches
+*.pyc
+*.pyo
+
+# Runtime artifacts
+screenshot_*.png
+
+# Large model binaries (keep local)
+models/*.pt
+models/*.onnx
